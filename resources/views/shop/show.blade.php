@@ -2,37 +2,36 @@
 @section('title', $product->name)
 
 @section('content')
-<p><a class="btn-light" href="{{ route('shop.index') }}">&larr; Kembali ke Katalog</a></p>
-
 <div class="card">
     <div class="checkout-layout">
-        <div>
-            @if($product->image_path)
-                <img style="width:100%;max-height:420px;object-fit:cover;border-radius:14px" src="{{ asset('storage/' . $product->image_path) }}" alt="{{ $product->name }}">
-            @else
-                <div class="thumb product-placeholder" style="height:360px">📦</div>
-            @endif
-        </div>
+        @if($product->image)
+            <img class="thumb" style="height:340px" src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}">
+        @else
+            <div class="thumb" style="height:340px"></div>
+        @endif
 
         <div>
-            <span class="eyebrow">{{ $product->category?->name ?? 'Umum' }} &bull; SKU: {{ $product->sku }}</span>
-            <h1 style="margin-top:8px">{{ $product->name }}</h1>
-            <div class="price" style="font-size:28px">Rp{{ number_format($product->price, 0, ',', '.') }}</div>
+            <div class="muted">{{ $product->category->name }} | {{ $product->sku }}</div>
+            <h1>{{ $product->name }}</h1>
+            <p>{{ $product->description }}</p>
+            <p class="price">Rp{{ number_format($product->price, 2, ',', '.') }}</p>
+            <p>Stok tersedia: {{ $product->stock }}</p>
 
-            <div class="stock {{ $product->stock <= 0 ? 'empty' : '' }}" style="margin-bottom:18px">
-                {{ $product->stock > 0 ? 'Tersedia (' . $product->stock . ' unit)' : 'Stok habis' }}
-            </div>
-
-            <hr>
-            <h3>Deskripsi Produk</h3>
-            <p class="muted" style="white-space:pre-line">{{ $product->description ?: 'Belum ada deskripsi untuk produk ini.' }}</p>
-            <hr>
-
-            @if($product->stock > 0)
-                <p class="muted">Tombol tambah ke keranjang akan diaktifkan pada Milestone 5.</p>
+            @auth
+                @if(auth()->user()->role === 'customer' && $product->stock > 0 && Route::has('cart.store'))
+                    <form method="POST" action="{{ route('cart.store', $product) }}">
+                        @csrf
+                        <label>Jumlah
+                            <input class="input" style="max-width:120px" type="number" name="quantity" min="1" max="{{ $product->stock }}" value="1">
+                        </label>
+                        <button class="btn">Tambah ke Keranjang</button>
+                    </form>
+                @elseif($product->stock === 0)
+                    <p class="badge cancelled">Stok habis. Cek kembali nanti.</p>
+                @endif
             @else
-                <button class="btn" disabled>Stok Habis</button>
-            @endif
+                <p><a href="{{ route('login') }}">Login</a> untuk berbelanja.</p>
+            @endauth
         </div>
     </div>
 </div>
