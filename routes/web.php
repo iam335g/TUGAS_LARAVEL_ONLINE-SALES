@@ -5,9 +5,10 @@ use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ShippingServiceController;
 use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProductCatalogController;
 use Illuminate\Support\Facades\Route;
 
-// ------------- Autentikasi -------------
+// -------------------- Autentikasi --------------------
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.store');
@@ -17,9 +18,11 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-// ------------- Halaman SEMENTARA M1 (diganti pada M4.2 dan M7.4) -------------
-Route::get('/', fn () => view('placeholder', ['title' => 'Katalog (sementara)']))->name('shop.index');
+// -------------------- Katalog Produk (M4.2) --------------------
+Route::get('/', [ProductCatalogController::class, 'index'])->name('shop.index');
+Route::get('/products/{product:slug}', [ProductCatalogController::class, 'show'])->name('shop.show');
 
+// -------------------- Panel Admin --------------------
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/', fn () => view('placeholder', ['title' => 'Dashboard Admin (sementara)']))->name('dashboard');
 
@@ -28,16 +31,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
     Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
     Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
-    Route::resource('products', AdminProductController::class)->except('show');
 
-    // M3 Barang masuk dan histori stok
+    Route::resource('products', AdminProductController::class)->except(['show']);
+
+    // M3 Penyetokan dan ekspedisi
     Route::get('/stock', [StockController::class, 'index'])->name('stock.index');
     Route::get('/stock/create', [StockController::class, 'create'])->name('stock.create');
     Route::post('/stock', [StockController::class, 'store'])->name('stock.store');
 
-    // M3 Layanan ekspedisi
     Route::get('/shipping', [ShippingServiceController::class, 'index'])->name('shipping.index');
     Route::post('/shipping', [ShippingServiceController::class, 'store'])->name('shipping.store');
-    Route::put('/shipping/{shippingService}', [ShippingServiceController::class, 'update'])->name('shipping.update');
-    Route::delete('/shipping/{shippingService}', [ShippingServiceController::class, 'destroy'])->name('shipping.destroy');
+    Route::put('/shipping/{service}', [ShippingServiceController::class, 'update'])->name('shipping.update');
+    Route::delete('/shipping/{service}', [ShippingServiceController::class, 'destroy'])->name('shipping.destroy');
 });
