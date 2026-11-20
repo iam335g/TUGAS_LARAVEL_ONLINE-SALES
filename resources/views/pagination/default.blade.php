@@ -1,50 +1,31 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Dashboard') - Admin Ruang Belanja</title>
-    <link rel="stylesheet" href="{{ asset('css/store.css') }}">
-</head>
-<body>
-    <div class="admin-wrap">
-        <aside class="admin-side">
-            <a class="brand" href="{{ route('admin.dashboard') }}">ruangbelanja.</a>
-            <div class="eyebrow">Ruang Pengelola</div>
+@if ($paginator->hasPages())
+    <nav class="pagination" aria-label="Pagination">
+        @if ($paginator->onFirstPage())
+            <span>&laquo; Sebelumnya</span>
+        @else
+            <a href="{{ $paginator->previousPageUrl() }}">&laquo; Sebelumnya</a>
+        @endif
 
-            @foreach([
-                ['admin.dashboard', 'Ringkasan'],
-                ['admin.categories.index', 'Kategori'],
-                ['admin.products.index', 'Produk'],
-                ['admin.stock.index', 'Stok & Barang Masuk'],
-                ['admin.shipping.index', 'Ekspedisi'],
-                ['admin.orders.index', 'Transaksi']
-            ] as [$route, $label])
-                @if(Route::has($route))
-                    <a href="{{ route($route) }}"
-                       @if(request()->routeIs($route === 'admin.dashboard' ? $route : str_replace('.index', '.*', $route))) aria-current="page" @endif>
-                        {{ $label }}
-                    </a>
-                @endif
-            @endforeach
+        @foreach ($elements as $element)
+            @if (is_string($element))
+                <span>{{ $element }}</span>
+            @endif
 
-            <a href="{{ route('shop.index') }}">Lihat Toko</a>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button class="btn-light">Keluar</button>
-            </form>
-        </aside>
+            @if (is_array($element))
+                @foreach ($element as $page => $url)
+                    @if ($page == $paginator->currentPage())
+                        <span class="active">{{ $page }}</span>
+                    @else
+                        <a href="{{ $url }}">{{ $page }}</a>
+                    @endif
+                @endforeach
+            @endif
+        @endforeach
 
-        <main class="admin-main">
-            <div class="admin-context">
-                <span>Administrasi / @yield('title', 'Dashboard')</span>
-                <span>{{ auth()->user()->name }} (Admin)</span>
-            </div>
-            @include('layouts.flash')
-            @yield('content')
-        </main>
-    </div>
-
-    <script src="{{ asset('js/store.js') }}" defer></script>
-</body>
-</html>
+        @if ($paginator->hasMorePages())
+            <a href="{{ $paginator->nextPageUrl() }}">Berikutnya &raquo;</a>
+        @else
+            <span>Berikutnya &raquo;</span>
+        @endif
+    </nav>
+@endif
