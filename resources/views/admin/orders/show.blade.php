@@ -1,17 +1,37 @@
-@extends('layouts.app')
-@section('title', $order->code)
+@extends('layouts.admin')
+@section('title', 'Detail Pesanan ' . $order->code)
 
 @section('content')
-<h1>Detail Pesanan {{ $order->code }}</h1>
-
-<div class="card">
-    <p>Status: <strong>{{ strtoupper($order->status) }}</strong></p>
-    <p>Penerima: {{ $order->recipient_name }} | {{ $order->phone }}</p>
-    <p>Alamat: {{ $order->address }}</p>
-    <p>Pengiriman: {{ $order->shipping_courier }} {{ $order->shipping_service }} - {{ $order->shipping_eta }}</p>
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px">
+    <h1>Pesanan {{ $order->code }}</h1>
+    <a href="{{ route('admin.orders.index') }}">← Kembali ke Daftar Pesanan</a>
 </div>
 
-<div class="table-scroll">
+<div class="card">
+    <p>Status Saat Ini: <strong>{{ strtoupper($order->status) }}</strong></p>
+    <p>Pelanggan: {{ $order->user->name ?? '-' }} ({{ $order->user->email ?? '-' }})</p>
+    <p>Penerima: {{ $order->recipient_name }} | {{ $order->phone }}</p>
+    <p>Alamat: {{ $order->address }}</p>
+    <p>Pengiriman: {{ $order->shipping_courier }} {{ $order->shipping_service }} ({{ $order->shipping_eta }})</p>
+</div>
+
+<div class="card" style="margin-top:16px">
+    <h3>Ubah Status Pesanan</h3>
+    <form method="POST" action="{{ route('admin.orders.updateStatus', $order) }}" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+        @csrf
+        @method('PATCH')
+        <select class="input" name="status" style="max-width:220px" required>
+            @foreach(['pending', 'paid', 'processing', 'shipped', 'completed', 'cancelled'] as $status)
+                <option value="{{ $status }}" @selected(old('status', $order->status) === $status)>
+                    {{ strtoupper($status) }}
+                </option>
+            @endforeach
+        </select>
+        <button class="btn" type="submit">Simpan Status</button>
+    </form>
+</div>
+
+<div class="table-scroll" style="margin-top:16px">
     <table>
         <thead>
             <tr>
