@@ -51,12 +51,12 @@
                         <td>{{ $movement->created_at?->format('d/m/Y H:i') }}</td>
                         <td>{{ $movement->product?->name ?? '-' }}</td>
                         <td>
-                            <span class="badge {{ $movement->type === 'IN' ? 'badge-success' : 'badge-danger' }}">
-                                {{ $movement->type }}
+                            <span class="badge {{ strtoupper($movement->type) === 'IN' ? 'badge-success' : 'badge-danger' }}">
+                                {{ strtoupper($movement->type) }}
                             </span>
                         </td>
-                        <td>{{ $movement->qty }}</td>
-                        <td>{{ $movement->reference ?? '-' }}</td>
+                        <td>{{ $movement->quantity ?? $movement->qty }}</td>
+                        <td>{{ $movement->reference ?? $movement->note ?? '-' }}</td>
                         <td>{{ $movement->user?->name ?? '-' }}</td>
                     </tr>
                 @empty
