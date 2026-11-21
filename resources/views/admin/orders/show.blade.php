@@ -17,7 +17,7 @@
 
 <div class="card" style="margin-top:16px">
     <h3>Ubah Status Pesanan</h3>
-    <form method="POST" action="{{ route('admin.orders.updateStatus', $order) }}" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+    <form method="POST" action="{{ route('admin.orders.status', $order) }}" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
         @csrf
         @method('PATCH')
         <select class="input" name="status" style="max-width:220px" required>

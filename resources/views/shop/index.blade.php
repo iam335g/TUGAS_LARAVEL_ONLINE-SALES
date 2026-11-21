@@ -66,9 +66,12 @@
 
 <div class="grid product-grid">
     @forelse($products as $product)
+        @php
+            $image = $product->image_path ?? $product->image;
+        @endphp
         <div class="card product-card">
-            @if($product->image_path)
-                <img class="thumb" src="{{ asset('storage/' . $product->image_path) }}" alt="{{ $product->name }}">
+            @if($image)
+                <img class="thumb" src="{{ asset('storage/' . $image) }}" alt="{{ $product->name }}" style="width:100%; height:180px; object-fit:cover; border-radius:12px;">
             @else
                 <div class="thumb product-placeholder">📦</div>
             @endif
